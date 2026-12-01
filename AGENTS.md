@@ -65,7 +65,7 @@ For new posts, prefer including at least `title`, `description`, `pubDate`, and 
 Before committing new or edited posts, check for:
 
 - API keys, bearer tokens, access tokens, and credential-looking strings.
-- Local absolute paths, including Windows paths, Unix home paths, and `file://` URIs.
+- Local absolute paths: Windows user-profile paths (`C:\Users\<name>`), Unix home paths, and `file://` URIs. Generic Windows paths in how-to examples (`C:\src`, `\\nas\share`) are fine; `check:content` only fails on a real user-profile segment.
 - Temporary hosted asset URLs or private upload links.
 - Personal file names, machine names, internal project paths, or private notes that should not be public.
 - Markdown or HTML syntax that renders visibly, such as unmatched `**` or unclosed inline tags.

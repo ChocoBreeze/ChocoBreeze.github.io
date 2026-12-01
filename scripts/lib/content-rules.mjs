@@ -80,9 +80,13 @@ export const PAGE_ROUTE_EXTENSIONS = new Set([
 ]);
 
 export const ABSOLUTE_PATH_PATTERNS = [
+	// Only a real user-profile path leaks something personal (the account name).
+	// Generic paths such as C:\src or \\nas\share are normal in Windows how-to posts,
+	// and placeholder segments (<name>, %USERNAME%, $env:...) and shared profiles are allowed.
 	{
-		label: 'Windows absolute path',
-		regex: /(^|[\s("'`])(?:[A-Za-z]:\\|\\\\[A-Za-z0-9._ -]+\\[A-Za-z0-9._ -]+)/m,
+		label: 'Windows user profile path',
+		regex:
+			/(^|[\s("'`])[A-Za-z]:\\(?:Users|Documents and Settings)\\(?![<%$]|(?:Public|Default|Default User|All Users)(?:[\\\s"'`)]|$))[^\\\s"'`)]+/im,
 	},
 	{
 		label: 'Unix absolute path',
