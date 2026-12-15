@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { BLOG_CATEGORY_KEYS, slugifyBlogCategoryKey } from '../../src/data/blogTaxonomy.mjs';
 
 import {
+	ABSOLUTE_PATH_PATTERNS,
 	collectAssetReferences,
 	collectSiteAssetReferences,
 	countMathDelimiters,
@@ -868,5 +869,30 @@ describe('isOversizedImage', () => {
 	it('treats a non-numeric size as not oversized', () => {
 		assert.equal(isOversizedImage(undefined), false);
 		assert.equal(isOversizedImage(Number.NaN), false);
+	});
+});
+
+describe('ABSOLUTE_PATH_PATTERNS Windows rule', () => {
+	const windowsRule = ABSOLUTE_PATH_PATTERNS.find((pattern) => pattern.label.startsWith('Windows'));
+	const flags = (text) => windowsRule.regex.test(text);
+
+	it('flags a real user profile path', () => {
+		assert.equal(flags('경로는 C:\\Users\\kim\\Desktop 입니다'), true);
+		assert.equal(flags('`d:\\users\\alice`'), true);
+		assert.equal(flags('C:\\Documents and Settings\\bob\\My Documents'), true);
+	});
+
+	it('allows generic drive and UNC paths', () => {
+		assert.equal(flags('robocopy C:\\src D:\\backup /MIR'), false);
+		assert.equal(flags('`C:\\System Volume Information`'), false);
+		assert.equal(flags('robocopy C:\\data \\\\nas\\backup\\data'), false);
+		assert.equal(flags('C:\\Users 폴더'), false);
+	});
+
+	it('allows placeholder and shared profile segments', () => {
+		assert.equal(flags('C:\\Users\\<이름>\\AppData'), false);
+		assert.equal(flags('C:\\Users\\%USERNAME%\\AppData'), false);
+		assert.equal(flags('C:\\Users\\Public\\Documents'), false);
+		assert.equal(flags('C:\\Users\\Default'), false);
 	});
 });
